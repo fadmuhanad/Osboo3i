@@ -1,4 +1,5 @@
 import {initSync,pushData} from './firebase.js';
+let menu=null;
 
 const K='usbooei_v1',PN=['فجر','ظهر','عصر','مغرب','عشاء'];
 let S={days:{},goals:{},up:[]},off=0;
@@ -57,7 +58,7 @@ function render(){
       <div class="bar"><i style="width:${t?dn/t*100:0}%"></i></div>
       <div><div class="lbl">متى استيقظت اليوم؟</div><input type="time" data-f="wake" value="${o.wake}"></div>
       <div><div class="lbl">المهام</div>
-        ${o.tasks.map((x,i)=>`<div class="t ${x.d?'done':''}"><input type="checkbox" data-c="${i}" ${x.d?'checked':''}><span>${esc(x.t)}</span><b data-m="${i}" title="رحّلها لبكرة">⇠</b><b data-x="${i}" title="حذف">✕</b></div>`).join('')}
+        ${o.tasks.map((x,i)=>`<div class="t ${x.d?'done':''}" data-i="${i}"><i class="h" draggable="true" data-h="${k}|${i}" title="اسحب لتحريك المهمة">⋮⋮</i><input type="checkbox" data-c="${i}" ${x.d?'checked':''}><span contenteditable="true" data-e="${i}">${esc(x.t)}</span><b data-o="${i}" title="خيارات">⋯</b></div>${menu&&menu.k===k&&menu.i===i?`<div class="tm" data-i="${i}"><button data-a="up">↑ فوق</button><button data-a="down">↓ تحت</button><button data-a="dup">⧉ نسخ</button><button data-a="tom">⇠ بكرة</button><button data-a="del">✕ حذف</button></div>`:''}`).join('')}
         <input type="text" id="in-${k}" data-add placeholder="+ أضف مهمة">
       </div>
       ${ap.length?`<div><div class="lbl">مواعيد</div>${ap.map(u=>`<div class="ap">📌 ${esc(u.t)}</div>`).join('')}</div>`:''}
@@ -93,13 +94,30 @@ app.addEventListener('keydown',e=>{
 });
 app.addEventListener('click',e=>{
   const el=e.target,c=el.closest('.day');
-  if(c&&(el.dataset.x!==undefined||el.dataset.m!==undefined)){
-    const o=day(c.dataset.k);
-    if(el.dataset.m!==undefined){const n=new Date(c.dataset.k+'T00:00');n.setDate(n.getDate()+1);day(iso(n)).tasks.push({t:o.tasks[+el.dataset.m].t,d:false})}
-    o.tasks.splice(+(el.dataset.x??el.dataset.m),1);save();render()}
+  if(c&&el.dataset.o!==undefined){const i=+el.dataset.o;menu=menu&&menu.k===c.dataset.k&&menu.i===i?null:{k:c.dataset.k,i};render();return}
+  if(c&&el.dataset.a){const k=c.dataset.k,i=+el.closest('.tm').dataset.i,T=day(k).tasks,a=el.dataset.a;
+    if(a==='del')T.splice(i,1);
+    else if(a==='dup')T.splice(i+1,0,{t:T[i].t,d:false});
+    else if(a==='up'&&i>0){[T[i-1],T[i]]=[T[i],T[i-1]];menu={k,i:i-1}}
+    else if(a==='down'&&i<T.length-1){[T[i+1],T[i]]=[T[i],T[i+1]];menu={k,i:i+1}}
+    else if(a==='tom'){const n=new Date(k+'T00:00');n.setDate(n.getDate()+1);day(iso(n)).tasks.push({t:T[i].t,d:false});T.splice(i,1)}
+    if(a==='del'||a==='dup'||a==='tom')menu=null;
+    save();render();return}
   if(el.dataset.ux!==undefined){S.up.splice(+el.dataset.ux,1);save();render()}
   if(el.id==='ua'){const t=document.getElementById('ut').value.trim();if(t){S.up.push({t,d:document.getElementById('ud').value});save();render()}}
 });
+app.addEventListener('focusout',e=>{const el=e.target;if(el.dataset.e===undefined)return;const c=el.closest('.day');if(!c)return;const T=day(c.dataset.k).tasks,i=+el.dataset.e,v=el.textContent.trim();if(!T[i])return;
+  if(!v){T.splice(i,1);menu=null;save();render();return}
+  if(v!==T[i].t){T[i].t=v;save()}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.e!==undefined){e.preventDefault();e.target.blur()}});
+app.addEventListener('paste',e=>{if(e.target.dataset.e===undefined)return;e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(/\n/g,' '))});
+app.addEventListener('dragstart',e=>{const h=e.target.closest&&e.target.closest('[data-h]');if(!h)return;e.dataTransfer.setData('text/plain',h.dataset.h);e.dataTransfer.effectAllowed='move';e.dataTransfer.setDragImage(h.closest('.t'),10,10)});
+app.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('.day'))e.preventDefault()});
+app.addEventListener('drop',e=>{const c=e.target.closest&&e.target.closest('.day');if(!c)return;e.preventDefault();
+  const[sk,si]=e.dataTransfer.getData('text/plain').split('|');if(!sk)return;
+  const row=e.target.closest('.t'),src=day(sk).tasks,dst=day(c.dataset.k).tasks,t=src.splice(+si,1)[0];if(!t)return;
+  let at=row?+row.dataset.i:dst.length;if(sk===c.dataset.k&&row&&+si<at)at--;
+  dst.splice(at,0,t);menu=null;save();render()});
 document.getElementById('next').onclick=()=>{off++;render()};
 document.getElementById('prev').onclick=()=>{off--;render()};
 document.getElementById('now').onclick=()=>{off=0;render()};
