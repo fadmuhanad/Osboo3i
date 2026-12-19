@@ -108,3 +108,5 @@ body{padding-bottom:96px}
 .dw .ph{position:absolute;inset:1px;display:flex;align-items:center;padding:0 10px;background:var(--card);border-radius:7px;pointer-events:none;color:var(--mu);font-size:13px}
 .dw.has .ph{display:none}
 .up #ua{flex:1 1 100%}
+body{padding-top:44px}
+.verse{margin-top:72px}
