@@ -1,6 +1,7 @@
 import { firebaseConfig } from './firebase-config.js';
 const B = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const enabled = !!firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE');
+export const syncOn = enabled;
 let push = () => {}, timer;
 
 // يُستدعى مع كل حفظ محلي؛ يؤخّر الكتابة للسحابة قليلاً لتجميع التعديلات
@@ -28,6 +29,7 @@ export async function initSync({ getData, setData, onState }) {
       }
     };
     const logout = () => Au.signOut(auth);
+    Au.getRedirectResult(auth).catch(() => {});
     let unsub = null;
     Au.onAuthStateChanged(auth, u => {
       if (unsub) { unsub(); unsub = null; }

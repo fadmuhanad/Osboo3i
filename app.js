@@ -1,4 +1,5 @@
-import {initSync,pushData,syncOn} from './firebase.js';
+import * as FB from './firebase.js';
+const {initSync,pushData}=FB,syncOn=!!FB.syncOn;
 let menu=null;
 
 const K='usbooei_v1',PN=['فجر','ظهر','عصر','مغرب','عشاء'];
