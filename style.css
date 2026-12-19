@@ -110,3 +110,6 @@ body{padding-bottom:96px}
 .up #ua{flex:1 1 100%}
 body{padding-top:44px}
 .verse{margin-top:72px}
+body{padding-bottom:44px}
+.verse{padding-bottom:0;margin-bottom:0}
+.verse .m{line-height:1.8}
