@@ -74,3 +74,10 @@ h1{line-height:1.8}
 .tm button{padding:3px 8px;font-size:12px}
 .up{flex-wrap:wrap}.up #ut{flex:1 1 100%}.up input[type=date]{flex:1;width:auto;min-width:0}
 .u span:first-child{min-width:0;overflow-wrap:anywhere}
+.card{gap:20px;padding:18px}
+.lbl{margin-bottom:8px;font-size:13px}
+.t{padding:5px 0}
+input[data-add]{margin-top:8px}
+.pl label{margin-bottom:6px;padding:8px 10px}
+.vs{margin-top:-6px}
+.ap{margin-bottom:6px}
