@@ -41,6 +41,7 @@ function virtues(d,h){
   return v;
 }
 function weekDays(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay()+off*7);return[...Array(7)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x})}
+function fmt(v){if(!v)return'--:--';let[h,m]=v.split(':').map(Number);const s=h<12?'صباحاً':'مساءً';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+s}
 function remDays(d){if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(d+'T00:00')-t)/864e5)}
 function rem(d){const n=remDays(d);if(n===null)return'';
   const u=x=>x===1?'يوم':x===2?'يومين':x<=10?x+' أيام':x+' يوم';
@@ -62,7 +63,7 @@ function render(){
     h+=`<section class="card day ${cls}" data-k="${k}">
       <h2>${d.toLocaleDateString(L,{weekday:'long'})}<span>${d.toLocaleDateString(L,{day:'numeric',month:'short'})}<small>${hj.d} ${hj.mn}</small></span></h2>${vs.length?`<div class="vs">${vs.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
       <div class="bar"><i style="width:${t?dn/t*100:0}%"></i></div>
-      <div><div class="lbl">متى استيقظت اليوم؟</div><input type="time" data-f="wake" value="${o.wake}"></div>
+      <div><div class="lbl">متى استيقظت اليوم؟</div><div class="tw"><span class="tv">${fmt(o.wake)}</span><i class="ck">◷</i><input type="time" data-f="wake" value="${o.wake}"></div></div>
       <div><div class="lbl">المهام</div>
         ${o.tasks.map((x,i)=>`<div class="t ${x.d?'done':''}" data-i="${i}"><i class="h" draggable="true" data-h="${k}|${i}" title="اسحب لتحريك المهمة">⋮⋮</i><input type="checkbox" data-c="${i}" ${x.d?'checked':''}><span contenteditable="true" data-e="${i}">${esc(x.t)}</span><b data-o="${i}" title="خيارات">⋯</b></div>${menu&&menu.k===k&&menu.i===i?`<div class="tm" data-i="${i}"><button data-a="up">↑ فوق</button><button data-a="down">↓ تحت</button><button data-a="dup">⧉ نسخ</button><button data-a="tom">⇠ بكرة</button><button data-a="del">✕ حذف</button></div>`:''}`).join('')}
         <input type="text" id="in-${k}" data-add placeholder="+ أضف مهمة">
@@ -77,7 +78,7 @@ function render(){
   h+=`<section class="card sum">
     <h2 style="margin:0;font-size:20px;font-weight:800">ملخص الأسبوع</h2>
     <div class="stats"><div class="ring" style="--p:${pct}"><div>${pct}%</div></div>
-    <ul><li>المهام: <b>${tD}/${tT}</b></li><li>الصلوات: <b>${pr}/35</b></li><li>متوسط الاستيقاظ: <b>${avg}</b></li>${best?`<li>أفضل يوم: <b>${best[0].toLocaleDateString(L,{weekday:'long'})}</b></li>`:''}</ul></div>
+    <ul><li>المهام: <b>${tD}/${tT}</b></li><li>الصلوات: <b>${pr}/35</b></li><li>متوسط الاستيقاظ: <b>${avg==='—'?avg:fmt(avg)}</b></li>${best?`<li>أفضل يوم: <b>${best[0].toLocaleDateString(L,{weekday:'long'})}</b></li>`:''}</ul></div>
     <div><div class="lbl">هدفي لهذا الأسبوع</div><textarea id="goal" placeholder="وش أهم شي تبغى تنجزه؟">${esc(S.goals[wk]||'')}</textarea></div>
     <div><div class="lbl">موعد المهام القادمة</div>
       ${ups.map(u=>`<div class="u"><span>${esc(u.t)}${u.d?`<small class="${remDays(u.d)<0?'late':''}">${rem(u.d)}</small>`:''}</span><span><em>${u.d?new Date(u.d+'T00:00').toLocaleDateString(L,{day:'numeric',month:'short'}):''}</em> <b data-ux="${u.i}" style="cursor:pointer;font-weight:400">✕</b></span></div>`).join('')}
@@ -89,7 +90,7 @@ const app=document.getElementById('app');
 app.addEventListener('change',e=>{
   const el=e.target,c=el.closest('.day');
   if(c){const o=day(c.dataset.k);
-    if(el.dataset.f){o[el.dataset.f]=el.value;save();if(el.dataset.f==='wake')render();return}
+    if(el.dataset.f){o[el.dataset.f]=el.value;save();if(el.dataset.f==='wake'){const sp=el.parentNode.querySelector('.tv');if(sp)sp.textContent=fmt(el.value)}return}
     if(el.dataset.c!==undefined){o.tasks[+el.dataset.c].d=el.checked;save();render();return}
     if(el.dataset.p!==undefined){o.pr[+el.dataset.p]=el.checked?1:0;save();render();return}}
   if(el.id==='goal'){S.goals[iso(weekDays()[0])]=el.value;save()}
@@ -126,6 +127,8 @@ app.addEventListener('drop',e=>{const c=e.target.closest&&e.target.closest('.day
   dst.splice(at,0,t);menu=null;save();render()});
 app.addEventListener('focusin',e=>{if(e.target.id==='ud'){e.target.parentNode.classList.add('has');try{e.target.showPicker()}catch(x){}}});
 app.addEventListener('focusout',e=>{if(e.target.id==='ud'&&!e.target.value)e.target.parentNode.classList.remove('has')});
+app.addEventListener('click',e=>{if(e.target.dataset.f==='wake'){try{e.target.showPicker()}catch(x){}}});
+app.addEventListener('focusout',e=>{if(e.target.dataset.f==='wake')render()});
 document.getElementById('next').onclick=()=>{off++;render()};
 document.getElementById('prev').onclick=()=>{off--;render()};
 document.getElementById('now').onclick=()=>{off=0;render()};

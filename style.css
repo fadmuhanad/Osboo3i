@@ -113,3 +113,8 @@ body{padding-top:44px}
 body{padding-bottom:44px}
 .verse{padding-bottom:0;margin-bottom:0}
 .verse .m{line-height:1.8}
+.tw{position:relative;display:flex;align-items:center;height:38px;padding:0 10px;border:1px solid var(--bd);border-radius:8px}
+.tw .tv{flex:1;font-size:15px}
+.tw .ck{font-style:normal;color:var(--mu);font-size:16px}
+.tw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.tw:focus-within{border-color:var(--ac)}
